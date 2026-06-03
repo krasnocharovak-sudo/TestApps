@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Financial Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #152033;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --income: #e9f8ef;
+      --income-dark: #16803c;
+      --expense: #fff1f2;
+      --expense-dark: #be123c;
+      --saving: #eff6ff;
+      --saving-dark: #1d4ed8;
+      --left: #fff7ed;
+      --left-dark: #c2410c;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 28px 32px 18px;
+      background: linear-gradient(135deg, #111827, #1e3a8a);
+      color: white;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.84;
+      max-width: 980px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 16px 32px;
+      background: white;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    button {
+      border: 0;
+      background: #111827;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button.danger {
+      background: #be123c;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 14px;
+      padding: 22px 32px 4px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+
+    .summary-card small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.07em;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .months {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(320px, 1fr));
+      gap: 18px;
+      padding: 24px 32px 40px;
+    }
+
+    .month {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .month-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #f9fafb;
+    }
+
+    .month-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .month-header .badge {
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #ecfeff;
+      color: #0e7490;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .section {
+      padding: 14px 18px 4px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 900;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .income .section-title { color: var(--income-dark); }
+    .expenses .section-title { color: var(--expense-dark); }
+    .savings .section-title { color: var(--saving-dark); }
+    .leftover .section-title { color: var(--left-dark); }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 115px;
+      gap: 10px;
+      align-items: center;
+      margin: 7px 0;
+    }
+
+    .row label {
+      color: #374151;
+      font-size: 13px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 14px;
+      text-align: right;
+      background: white;
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+      color: #374151;
+      font-weight: 800;
+    }
+
+    .total-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-weight: 900;
+    }
+
+    .soft-box {
+      margin: 10px 18px 14px;
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .income-box { background: var(--income); }
+    .expense-box { background: var(--expense); }
+    .saving-box { background: var(--saving); }
+    .left-box { background: var(--left); }
+
+    .note {
+      padding: 0 32px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .negative { color: #be123c; }
+    .positive { color: #15803d; }
+
+    @media (max-width: 1150px) {
+      .months { grid-template-columns: repeat(2, minmax(320px, 1fr)); }
+      .summary { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      header, .toolbar, .summary, .months, .note { padding-left: 16px; padding-right: 16px; }
+      .months { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: 1fr; }
+      .toolbar { position: static; }
+    }
+
+    @media print {
+      .toolbar { display: none; }
+      body { background: white; }
+      .month, .summary-card { box-shadow: none; break-inside: avoid; }
+      .months { grid-template-columns: repeat(2, 1fr); }
+      input { border: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Financial Tracker</h1>
+    <p>Track income, expenses, cumulative savings, unrealised investment return, and free cash left at the end of each month. Values are saved locally in your browser.</p>
+  </header>
+
+  <div class="toolbar">
+    <button onclick="exportView()">Export / Print View</button>
+    <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    <button class="secondary" onclick="saveData()">Save</button>
+    <button class="danger" onclick="resetData()">Reset</button>
+  </div>
+
+  <section class="summary" id="summary"></section>
+  <section class="months" id="months"></section>
+  <p class="note">
+    Logic: monthly left-over cash = previous month left-over + income - expenses - new savings added in that month. Savings are cumulative by category. Investment unrealised return is manually entered and shown separately from contributed investment savings.
+  </p>
+
+  <script>
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const categories = {
+      income: ['Salary', 'Rent', 'Profit', 'Other'],
+      expenses: ['Rent / Mortgage', 'Food', 'Entertainment', 'Emergency', 'Holiday', 'Other'],
+      savings: ['Investment', 'Emergency', 'Deposits', 'Holiday', 'Education']
+    };
+
+    const storageKey = 'simple-financial-tracker-v1';
+    let data = loadData();
+
+    function emptyMonth() {
+      return {
+        income: Object.fromEntries(categories.income.map(c => [c, 0])),
+        expenses: Object.fromEntries(categories.expenses.map(c => [c, 0])),
+        savingsAdded: Object.fromEntries(categories.savings.map(c => [c, 0])),
+        unrealisedReturn: 0
+      };
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) return JSON.parse(saved);
+      return months.map(() => emptyMonth());
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      render();
+    }
+
+    function resetData() {
+      if (!confirm('Reset all values?')) return;
+      localStorage.removeItem(storageKey);
+      data = months.map(() => emptyMonth());
+      render();
+    }
+
+    function money(value) {
+      return new Intl.NumberFormat('en-GB', {
+        style: 'currency',
+        currency: 'EUR',
+        maximumFractionDigits: 0
+      }).format(value || 0);
+    }
+
+    function sumObject(obj) {
+      return Object.values(obj).reduce((a, b) => a + Number(b || 0), 0);
+    }
+
+    function calculate() {
+      let previousLeft = 0;
+      const cumulativeSavings = Object.fromEntries(categories.savings.map(c => [c, 0]));
+
+      return data.map((month, index) => {
+        const income = sumObject(month.income);
+        const expenses = sumObject(month.expenses);
+        const savingsAdded = sumObject(month.savingsAdded);
+
+        categories.savings.forEach(cat => {
+          cumulativeSavings[cat] += Number(month.savingsAdded[cat] || 0);
+        });
+
+        const left = previousLeft + income - expenses - savingsAdded;
+        previousLeft = left;
+
+        return {
+          index,
+          month: months[index],
+          income,
+          expenses,
+          savingsAdded,
+          cumulativeSavings: { ...cumulativeSavings },
+          totalCumulativeSavings: sumObject(cumulativeSavings),
+          unrealisedReturn: Number(month.unrealisedReturn || 0),
+          investmentTotalWithReturn: Number(cumulativeSavings.Investment || 0) + Number(month.unrealisedReturn || 0),
+          left
+        };
+      });
+    }
+
+    function updateValue(monthIndex, group, category, value) {
+      const number = Number(value || 0);
+      if (group === 'unrealisedReturn') {
+        data[monthIndex].unrealisedReturn = number;
+      } else {
+        data[monthIndex][group][category] = number;
+      }
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      render();
+    }
+
+    function makeRows(monthIndex, group, items) {
+      return items.map(item => `
+        <div class="row">
+          <label>${item}</label>
+          <input type="number" value="${data[monthIndex][group][item] || ''}" min="0" step="10"
+            onchange="updateValue(${monthIndex}, '${group}', '${item}', this.value)" />
+        </div>
+      `).join('');
+    }
+
+    function makeCumulativeSavingsRows(calcMonth) {
+      return categories.savings.map(item => `
+        <div class="row">
+          <label>${item} cumulative</label>
+          <input type="number" value="${calcMonth.cumulativeSavings[item]}" readonly />
+        </div>
+      `).join('');
+    }
+
+    function renderSummary(calculated) {
+      const last = calculated[calculated.length - 1];
+      const annualIncome = calculated.reduce((a, m) => a + m.income, 0);
+      const annualExpenses = calculated.reduce((a, m) => a + m.expenses, 0);
+      const annualSavingsAdded = calculated.reduce((a, m) => a + m.savingsAdded, 0);
+      const latestInvestmentReturn = last.unrealisedReturn;
+
+      document.getElementById('summary').innerHTML = `
+        <div class="summary-card"><small>Annual Income</small><strong>${money(annualIncome)}</strong></div>
+        <div class="summary-card"><small>Annual Expenses</small><strong>${money(annualExpenses)}</strong></div>
+        <div class="summary-card"><small>New Savings Added</small><strong>${money(annualSavingsAdded)}</strong></div>
+        <div class="summary-card"><small>Total Saved</small><strong>${money(last.totalCumulativeSavings)}</strong></div>
+        <div class="summary-card"><small>Final Free Cash</small><strong class="${last.left < 0 ? 'negative' : 'positive'}">${money(last.left)}</strong></div>
+        <div class="summary-card"><small>Latest Unrealised Return</small><strong class="${latestInvestmentReturn < 0 ? 'negative' : 'positive'}">${money(latestInvestmentReturn)}</strong></div>
+        <div class="summary-card"><small>Investment incl. Return</small><strong>${money(last.investmentTotalWithReturn)}</strong></div>
+      `;
+    }
+
+    function render() {
+      const calculated = calculate();
+      renderSummary(calculated);
+
+      document.getElementById('months').innerHTML = calculated.map(m => `
+        <article class="month">
+          <div class="month-header">
+            <h2>${m.month}</h2>
+            <span class="badge">End cash: ${money(m.left)}</span>
+          </div>
+
+          <div class="soft-box income-box">
+            <div class="section-title"><span>Income</span><span>${money(m.income)}</span></div>
+            ${makeRows(m.index, 'income', categories.income)}
+          </div>
+
+          <div class="soft-box expense-box">
+            <div class="section-title"><span>Expenses</span><span>${money(m.expenses)}</span></div>
+            ${makeRows(m.index, 'expenses', categories.expenses)}
+          </div>
+
+          <div class="soft-box saving-box">
+            <div class="section-title"><span>Savings added this month</span><span>${money(m.savingsAdded)}</span></div>
+            ${makeRows(m.index, 'savingsAdded', categories.savings)}
+
+            <div class="row total-row">
+              <label>Investment unrealised return</label>
+              <input type="number" value="${data[m.index].unrealisedReturn || ''}" step="10"
+                onchange="updateValue(${m.index}, 'unrealisedReturn', '', this.value)" />
+            </div>
+
+            <div class="row">
+              <label>Investment incl. return</label>
+              <input type="number" value="${m.investmentTotalWithReturn}" readonly />
+            </div>
+          </div>
+
+          <div class="soft-box saving-box">
+            <div class="section-title"><span>Cumulative Savings</span><span>${money(m.totalCumulativeSavings)}</span></div>
+            ${makeCumulativeSavingsRows(m)}
+          </div>
+
+          <div class="soft-box left-box">
+            <div class="section-title"><span>Left at the end</span><span>${money(m.left)}</span></div>
+            <div class="row">
+              <label>Previous month carried over</label>
+              <input type="number" value="${m.index === 0 ? 0 : calculated[m.index - 1].left}" readonly />
+            </div>
+            <div class="row total-row">
+              <label>Free cash after all deductions</label>
+              <input type="number" value="${m.left}" readonly />
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function exportView() {
+      window.print();
+    }
+
+    function exportCSV() {
+      const calculated = calculate();
+      const headers = [
+        'Month', 'Income', 'Expenses', 'Savings Added', 'Cumulative Savings',
+        'Investment Unrealised Return', 'Investment incl. Return', 'Left at End'
+      ];
+      const rows = calculated.map(m => [
+        m.month, m.income, m.expenses, m.savingsAdded, m.totalCumulativeSavings,
+        m.unrealisedReturn, m.investmentTotalWithReturn, m.left
+      ]);
+      const csv = [headers, ...rows]
+        .map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'financial-tracker-export.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    render();
+  </script>
+</body>
+</html>
